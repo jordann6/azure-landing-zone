@@ -96,8 +96,42 @@ jobs:
         working-directory: app
         run: python -m pytest -q
 
+  # Does this pull request touch the SRE demo app? The checkout is the merge commit, so
+  # its first parent is the base branch. An error fails the job, and with it the gate.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      sre: ${{ steps.diff.outputs.sre }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: diff
+        run: |
+          set -euo pipefail
+          files=$(git diff --name-only HEAD^1 HEAD)
+          sre=false
+          if grep -qE '^(sre-app/|\.github/workflows/sre-images\.yml$)' <<<"$files"; then sre=true; fi
+          echo "sre=$sre" | tee -a "$GITHUB_OUTPUT"
+
+  # Tests the SRE demo app and builds its images. Nothing is pushed on a pull request;
+  # packages: write is here only because the called jobs declare it for main. Pushes to
+  # main run sre-images.yml directly.
+  sre-images:
+    needs: changes
+    if: needs.changes.outputs.sre == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/sre-images.yml
+
   # The one check a ruleset on main can require. It fails if any job above failed, was
-  # cancelled or was skipped. No job here has a reason to be skipped on a pull request.
+  # cancelled, or was skipped without a reason. The only skip allowed is sre-images, and
+  # only while the changes job reports that the SRE demo app is untouched.
   gate:
     name: gate
     if: always() && github.event_name == 'pull_request'
@@ -112,6 +146,8 @@ jobs:
       - static-ci-proof
       - destroy-order
       - app-tests
+      - changes
+      - sre-images
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -126,3 +162,4 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           needs: ${{ toJSON(needs) }}
+          allow_skipped: ${{ needs.changes.outputs.sre == 'false' && 'sre-images' || '' }}

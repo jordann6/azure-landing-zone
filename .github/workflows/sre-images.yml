@@ -17,10 +17,9 @@ on:
     paths:
       - "sre-app/**"
       - ".github/workflows/sre-images.yml"
-  pull_request:
-    paths:
-      - "sre-app/**"
-      - ".github/workflows/sre-images.yml"
+  # Pull requests come in through guardrails.yml, so the required gate covers them. A
+  # paths filter here would leave a required check waiting forever on other changes.
+  workflow_call:
   workflow_dispatch:
 
 permissions:
