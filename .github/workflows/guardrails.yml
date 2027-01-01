@@ -13,9 +13,10 @@ on:
 #
 # Version pins: tf-ci is pinned to the v1.13.0 SHA, and the same SHA is passed
 # as guardrails_ref so the scripts it fetches match the reviewed workflow. The
-# credentialed apply/destroy/ttl-guard live in their own files, pinned to v1.8.1
-# by SHA (the version their live runs proved), and sign in through Azure OIDC
-# with the identities bootstrap/ creates.
+# credentialed workflows live in their own files, pinned by SHA, and sign in
+# through Azure OIDC with the identities bootstrap/ creates. destroy and ttl-guard
+# are on v1.8.1, the version their live runs proved. apply is on v1.14.0, which
+# also checks the plan against the plan policy, report-only.
 permissions:
   contents: read
 

@@ -17,8 +17,8 @@ name: Drift detection
 # state container. ci-proof/ variables all have defaults, so no TF_VARS secret.
 #
 # Pinned to one platform-guardrails SHA, and the same SHA is passed as
-# guardrails_ref (see guardrails.yml). This pin is newer than the v1.8.1 the other
-# workflows use: v1.8.1 took refresh-only exit code 2 as drift, and on this root
+# guardrails_ref (see guardrails.yml). This pin is newer than the v1.8.1 that
+# destroy and ttl-guard use: v1.8.1 took refresh-only exit code 2 as drift, and on this root
 # Terraform returns 2 with nothing in resource_drift, so every clean run opened a
 # drift issue listing 0 resources. The fix reads resource_drift instead.
 on:
