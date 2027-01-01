@@ -11,65 +11,65 @@ on:
 # cloud token. This repo replaces the old report-only security-gate.yml with the
 # shared toolkit so Azure and AWS run the identical static gates.
 #
-# Version pins: tf-ci is pinned to the v1.13.0 SHA, and the same SHA is passed
+# Version pins: tf-ci is pinned to the v1.14.1 SHA, and the same SHA is passed
 # as guardrails_ref so the scripts it fetches match the reviewed workflow. The
 # credentialed workflows live in their own files, pinned by SHA, and sign in
 # through Azure OIDC with the identities bootstrap/ creates. destroy and ttl-guard
-# are on v1.8.1, the version their live runs proved. apply is on v1.14.0, which
+# are on v1.8.1, the version their live runs proved. apply is on v1.14.1, which
 # also checks the plan against the plan policy, report-only.
 permissions:
   contents: read
 
 jobs:
   static:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@90e950dbc92fec54a3f8d08f207c5464c3679e35 # v1.13.0
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@71f8c745287c6c62a3a0921ed29090e524615b1c # v1.14.1
     with:
-      guardrails_ref: 90e950dbc92fec54a3f8d08f207c5464c3679e35
+      guardrails_ref: 71f8c745287c6c62a3a0921ed29090e524615b1c
       terraform_dir: terraform
 
   # One static job per Terraform root: base (above), the prod workload, the
   # member portal, compute, the state backend, and the CI proof root. Same gates, same pin. Each runs
   # the shared OPA policy: tags, cost center, approved regions and open NSG rules.
   static-workload:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@90e950dbc92fec54a3f8d08f207c5464c3679e35 # v1.13.0
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@71f8c745287c6c62a3a0921ed29090e524615b1c # v1.14.1
     with:
-      guardrails_ref: 90e950dbc92fec54a3f8d08f207c5464c3679e35
+      guardrails_ref: 71f8c745287c6c62a3a0921ed29090e524615b1c
       terraform_dir: workload
 
   static-portal:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@90e950dbc92fec54a3f8d08f207c5464c3679e35 # v1.13.0
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@71f8c745287c6c62a3a0921ed29090e524615b1c # v1.14.1
     with:
-      guardrails_ref: 90e950dbc92fec54a3f8d08f207c5464c3679e35
+      guardrails_ref: 71f8c745287c6c62a3a0921ed29090e524615b1c
       terraform_dir: portal
 
   static-compute:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@90e950dbc92fec54a3f8d08f207c5464c3679e35 # v1.13.0
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@71f8c745287c6c62a3a0921ed29090e524615b1c # v1.14.1
     with:
-      guardrails_ref: 90e950dbc92fec54a3f8d08f207c5464c3679e35
+      guardrails_ref: 71f8c745287c6c62a3a0921ed29090e524615b1c
       terraform_dir: compute
 
   static-observability:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@90e950dbc92fec54a3f8d08f207c5464c3679e35 # v1.13.0
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@71f8c745287c6c62a3a0921ed29090e524615b1c # v1.14.1
     with:
-      guardrails_ref: 90e950dbc92fec54a3f8d08f207c5464c3679e35
+      guardrails_ref: 71f8c745287c6c62a3a0921ed29090e524615b1c
       terraform_dir: observability
 
   static-secrets:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@90e950dbc92fec54a3f8d08f207c5464c3679e35 # v1.13.0
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@71f8c745287c6c62a3a0921ed29090e524615b1c # v1.14.1
     with:
-      guardrails_ref: 90e950dbc92fec54a3f8d08f207c5464c3679e35
+      guardrails_ref: 71f8c745287c6c62a3a0921ed29090e524615b1c
       terraform_dir: secrets
 
   static-bootstrap:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@90e950dbc92fec54a3f8d08f207c5464c3679e35 # v1.13.0
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@71f8c745287c6c62a3a0921ed29090e524615b1c # v1.14.1
     with:
-      guardrails_ref: 90e950dbc92fec54a3f8d08f207c5464c3679e35
+      guardrails_ref: 71f8c745287c6c62a3a0921ed29090e524615b1c
       terraform_dir: bootstrap
 
   static-ci-proof:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@90e950dbc92fec54a3f8d08f207c5464c3679e35 # v1.13.0
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@71f8c745287c6c62a3a0921ed29090e524615b1c # v1.14.1
     with:
-      guardrails_ref: 90e950dbc92fec54a3f8d08f207c5464c3679e35
+      guardrails_ref: 71f8c745287c6c62a3a0921ed29090e524615b1c
       terraform_dir: ci-proof
 
   # Teardown ordering from `terraform graph` (no state, no credentials).
@@ -158,7 +158,7 @@ jobs:
           persist-credentials: false
       - name: The gate needs every other job
         run: scripts/gate-coverage.sh
-      - uses: jordann6/platform-guardrails/.github/actions/gate@90e950dbc92fec54a3f8d08f207c5464c3679e35 # v1.13.0
+      - uses: jordann6/platform-guardrails/.github/actions/gate@71f8c745287c6c62a3a0921ed29090e524615b1c # v1.14.1
         if: ${{ !cancelled() }}
         with:
           needs: ${{ toJSON(needs) }}

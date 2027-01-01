@@ -529,7 +529,7 @@ operator-applied root, so CI can never rewrite its own trust.
 | `ttl-guard.yml` | Hourly, or dispatch | Read-only check across `terraform/`, `workload/`, `compute/` and `ci-proof/` that fails while any of them holds an hourly-billed resource |
 
 `destroy.yml` and `ttl-guard.yml` pin platform-guardrails `c13311e` (v1.8.1).
-`apply.yml` pins `d00b451` (v1.14.0), which also checks the saved plan against the
+`apply.yml` pins `71f8c74` (v1.14.1), which also checks the saved plan against the
 plan policy and reports findings as warnings. Each passes its SHA as
 `guardrails_ref`. Both environments require a reviewer and allow only `main`.
 Client, tenant and subscription IDs come from repo variables.
