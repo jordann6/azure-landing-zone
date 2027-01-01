@@ -30,6 +30,7 @@ jobs:
     with:
       guardrails_ref: 71f8c745287c6c62a3a0921ed29090e524615b1c
       terraform_dir: ci-proof
+      enforce_plan_policy: true
       environment: prod-apply
       azure_plan_client_id: ${{ vars.AZURE_PLAN_CLIENT_ID }}
       azure_apply_client_id: ${{ vars.AZURE_APPLY_CLIENT_ID }}
