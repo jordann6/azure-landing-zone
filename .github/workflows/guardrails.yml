@@ -107,3 +107,34 @@ jobs:
       - name: Run tests
         working-directory: app
         run: python -m pytest -q
+
+  # The one check a ruleset on main can require. It fails if any job above failed, was
+  # cancelled or was skipped. No job here has a reason to be skipped on a pull request.
+  gate:
+    name: gate
+    if: always() && github.event_name == 'pull_request'
+    needs:
+      - static
+      - static-workload
+      - static-portal
+      - static-compute
+      - static-observability
+      - static-secrets
+      - static-bootstrap
+      - static-ci-proof
+      - destroy-order
+      - app-tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: The gate needs every other job
+        run: scripts/gate-coverage.sh
+      # Pinned to the commit that added the action, ahead of platform-guardrails v1.13.0.
+      - uses: jordann6/platform-guardrails/.github/actions/gate@51c28a9395dd3af6bd331b6662e2bb4766bb6950
+        if: ${{ !cancelled() }}
+        with:
+          needs: ${{ toJSON(needs) }}
