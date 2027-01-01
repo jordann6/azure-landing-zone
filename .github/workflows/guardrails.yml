@@ -11,7 +11,7 @@ on:
 # cloud token. This repo replaces the old report-only security-gate.yml with the
 # shared toolkit so Azure and AWS run the identical static gates.
 #
-# Version pins: tf-ci is pinned to the v1.9.1 SHA, and the same SHA is passed
+# Version pins: tf-ci is pinned to a commit ahead of v1.13.0, and the same SHA is passed
 # as guardrails_ref so the scripts it fetches match the reviewed workflow. The
 # credentialed apply/destroy/ttl-guard live in their own files, pinned to v1.8.1
 # by SHA (the version their live runs proved), and sign in through Azure OIDC
@@ -21,67 +21,55 @@ permissions:
 
 jobs:
   static:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@8eb9a745e4297682a4e8a5478c363280d6605ff5 # v1.9.1
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@f80270098b71a261aa3894bd59debd44843b68d9 # unreleased, v1.13.0 next
     with:
-      guardrails_ref: 8eb9a745e4297682a4e8a5478c363280d6605ff5
+      guardrails_ref: f80270098b71a261aa3894bd59debd44843b68d9
       terraform_dir: terraform
-      #
-      # skip_policy: this repo carries no Rego yet. The shared conftest gate runs
-      # the AWS-shaped policy/ set, which has no google_/azurerm_ rules. Azure OPA
-      # rules are a tracked follow-up; until they exist the conftest job is
-      # skipped rather than run against rules that do not apply here.
-      skip_policy: true
 
   # One static job per Terraform root: base (above), the prod workload, the
-  # member portal, compute, the state backend, and the CI proof root. Same gates, same pin, same reason for skip_policy.
+  # member portal, compute, the state backend, and the CI proof root. Same gates, same pin. Each runs
+  # the shared OPA policy: tags, cost center, approved regions and open NSG rules.
   static-workload:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@8eb9a745e4297682a4e8a5478c363280d6605ff5 # v1.9.1
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@f80270098b71a261aa3894bd59debd44843b68d9 # unreleased, v1.13.0 next
     with:
-      guardrails_ref: 8eb9a745e4297682a4e8a5478c363280d6605ff5
+      guardrails_ref: f80270098b71a261aa3894bd59debd44843b68d9
       terraform_dir: workload
-      skip_policy: true
 
   static-portal:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@8eb9a745e4297682a4e8a5478c363280d6605ff5 # v1.9.1
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@f80270098b71a261aa3894bd59debd44843b68d9 # unreleased, v1.13.0 next
     with:
-      guardrails_ref: 8eb9a745e4297682a4e8a5478c363280d6605ff5
+      guardrails_ref: f80270098b71a261aa3894bd59debd44843b68d9
       terraform_dir: portal
-      skip_policy: true
 
   static-compute:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@8eb9a745e4297682a4e8a5478c363280d6605ff5 # v1.9.1
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@f80270098b71a261aa3894bd59debd44843b68d9 # unreleased, v1.13.0 next
     with:
-      guardrails_ref: 8eb9a745e4297682a4e8a5478c363280d6605ff5
+      guardrails_ref: f80270098b71a261aa3894bd59debd44843b68d9
       terraform_dir: compute
-      skip_policy: true
 
   static-observability:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@8eb9a745e4297682a4e8a5478c363280d6605ff5 # v1.9.1
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@f80270098b71a261aa3894bd59debd44843b68d9 # unreleased, v1.13.0 next
     with:
-      guardrails_ref: 8eb9a745e4297682a4e8a5478c363280d6605ff5
+      guardrails_ref: f80270098b71a261aa3894bd59debd44843b68d9
       terraform_dir: observability
-      skip_policy: true
 
   static-secrets:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@8eb9a745e4297682a4e8a5478c363280d6605ff5 # v1.9.1
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@f80270098b71a261aa3894bd59debd44843b68d9 # unreleased, v1.13.0 next
     with:
-      guardrails_ref: 8eb9a745e4297682a4e8a5478c363280d6605ff5
+      guardrails_ref: f80270098b71a261aa3894bd59debd44843b68d9
       terraform_dir: secrets
-      skip_policy: true
 
   static-bootstrap:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@8eb9a745e4297682a4e8a5478c363280d6605ff5 # v1.9.1
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@f80270098b71a261aa3894bd59debd44843b68d9 # unreleased, v1.13.0 next
     with:
-      guardrails_ref: 8eb9a745e4297682a4e8a5478c363280d6605ff5
+      guardrails_ref: f80270098b71a261aa3894bd59debd44843b68d9
       terraform_dir: bootstrap
-      skip_policy: true
 
   static-ci-proof:
-    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@8eb9a745e4297682a4e8a5478c363280d6605ff5 # v1.9.1
+    uses: jordann6/platform-guardrails/.github/workflows/tf-ci.yml@f80270098b71a261aa3894bd59debd44843b68d9 # unreleased, v1.13.0 next
     with:
-      guardrails_ref: 8eb9a745e4297682a4e8a5478c363280d6605ff5
+      guardrails_ref: f80270098b71a261aa3894bd59debd44843b68d9
       terraform_dir: ci-proof
-      skip_policy: true
 
   # Teardown ordering from `terraform graph` (no state, no credentials).
   destroy-order:
