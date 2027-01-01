@@ -16,7 +16,7 @@ on:
 # credentialed workflows live in their own files, pinned by SHA, and sign in
 # through Azure OIDC with the identities bootstrap/ creates. destroy and ttl-guard
 # are on v1.8.1, the version their live runs proved. apply is on v1.14.1, which
-# also checks the plan against the plan policy, report-only.
+# also checks the plan against the plan policy and stops before approval on a finding.
 permissions:
   contents: read
 

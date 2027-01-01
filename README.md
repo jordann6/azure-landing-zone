@@ -530,7 +530,7 @@ operator-applied root, so CI can never rewrite its own trust.
 
 `destroy.yml` and `ttl-guard.yml` pin platform-guardrails `c13311e` (v1.8.1).
 `apply.yml` pins `71f8c74` (v1.14.1), which also checks the saved plan against the
-plan policy and reports findings as warnings. Each passes its SHA as
+plan policy and stops before approval on a finding. Each passes its SHA as
 `guardrails_ref`. Both environments require a reviewer and allow only `main`.
 Client, tenant and subscription IDs come from repo variables.
 
